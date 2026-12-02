@@ -40,11 +40,3 @@ Developed a Java-based product filtering system using functional programming.
 javac Product.java ProductFilterEngine.java
 java ProductFilterEngine
 ```
-
-## Git Commit
-
-```bash
-git add .
-git commit -m "day-13: lambda-expressions-functional-programming"
-git push
-```
