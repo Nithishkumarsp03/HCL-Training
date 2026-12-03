@@ -41,18 +41,6 @@ Average Mark   : 60.90
 ======================================
 ```
 
-## Execution
-
-Requires Java 17 or later.
-
-```bash
-cd assignment-2/src
-
-javac Student.java Assignment2.java
-
-java Assignment2
-```
-
 ## Learning Outcomes
 
 - Practised Java records.

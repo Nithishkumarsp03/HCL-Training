@@ -26,14 +26,6 @@ ID: 110 | Name: Jeeva | Marks: 78.0
 Total Passed: 6
 ```
 
-## Execution
-
-```bash
-cd assignment-1/src
-
-javac Student.java Assignment1.java
-
-java Assignment1
 ```
 
 ## Learning Outcomes
