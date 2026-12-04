@@ -1,7 +1,7 @@
 public class Student {
 
     private int id;
-    private String name;
+    private String name = "Arun";
     private double marks;
     private String email;
 
