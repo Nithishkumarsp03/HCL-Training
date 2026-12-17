@@ -1,7 +1,6 @@
 package com.moviebookingsystem.dto;
 
 import com.moviebookingsystem.common.enums.MovieStatus;
-import com.moviebookingsystem.model.Movie;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
@@ -35,17 +34,4 @@ public record MovieResponse(
         @Schema(description = "Current catalog status", example = "ACTIVE")
         MovieStatus status
 ) {
-    public static MovieResponse from(Movie movie) {
-        return new MovieResponse(
-                movie.getId(),
-                movie.getTitle(),
-                movie.getDescription(),
-                movie.getDurationMinutes(),
-                movie.getLanguage(),
-                movie.getGenre(),
-                movie.getReleaseDate(),
-                movie.getPosterUrl(),
-                movie.getStatus()
-        );
-    }
 }

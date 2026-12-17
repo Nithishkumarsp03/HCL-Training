@@ -1,7 +1,6 @@
 package com.moviebookingsystem.dto;
 
 import com.moviebookingsystem.common.enums.ShowStatus;
-import com.moviebookingsystem.model.MovieShow;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
@@ -35,17 +34,4 @@ public record ShowResponse(
         @Schema(description = "Show status", example = "SCHEDULED")
         ShowStatus status
 ) {
-    public static ShowResponse from(MovieShow show) {
-        return new ShowResponse(
-                show.getId(),
-                show.getMovie().getId(),
-                show.getMovie().getTitle(),
-                show.getScreen().getId(),
-                show.getScreen().getName(),
-                show.getScreen().getTheatre().getName(),
-                show.getStartTime(),
-                show.getEndTime(),
-                show.getStatus()
-        );
-    }
 }

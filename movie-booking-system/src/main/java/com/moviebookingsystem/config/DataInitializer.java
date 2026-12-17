@@ -16,6 +16,7 @@ import com.moviebookingsystem.repository.MovieShowRepository;
 import com.moviebookingsystem.repository.ScreenRepository;
 import com.moviebookingsystem.repository.TheatreRepository;
 import com.moviebookingsystem.repository.UserRepository;
+import com.moviebookingsystem.security.PasswordHasher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -29,14 +30,16 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class DataInitializer {
 
+    private final MovieRepository movieRepository;
+    private final TheatreRepository theatreRepository;
+    private final ScreenRepository screenRepository;
+    private final MovieShowRepository movieShowRepository;
+    private final UserRepository userRepository;
+    private final BookingRepository bookingRepository;
+    private final PasswordHasher passwordHasher;
+
     @Bean
-    public CommandLineRunner seedSampleData(
-            MovieRepository movieRepository,
-            TheatreRepository theatreRepository,
-            ScreenRepository screenRepository,
-            MovieShowRepository movieShowRepository,
-            UserRepository userRepository,
-            BookingRepository bookingRepository) {
+    public CommandLineRunner seedSampleData() {
         return args -> {
             if (movieRepository.count() > 0) {
                 return;
@@ -94,7 +97,7 @@ public class DataInitializer {
 
             User demoUser = userRepository.save(User.builder()
                     .email("demo@moviebookingsystem.local")
-                    .passwordHash("demo-hash")
+                    .passwordHash(passwordHasher.hash("demo123"))
                     .fullName("Demo Customer")
                     .role(UserRole.CUSTOMER)
                     .build());

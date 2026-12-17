@@ -1,6 +1,5 @@
 package com.moviebookingsystem.dto;
 
-import com.moviebookingsystem.model.Theatre;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Theatre details response")
@@ -17,12 +16,4 @@ public record TheatreResponse(
         @Schema(description = "Street address", example = "Forum Mall, Koramangala")
         String address
 ) {
-    public static TheatreResponse from(Theatre theatre) {
-        return new TheatreResponse(
-                theatre.getId(),
-                theatre.getName(),
-                theatre.getCity(),
-                theatre.getAddress()
-        );
-    }
 }

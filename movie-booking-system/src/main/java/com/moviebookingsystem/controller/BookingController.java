@@ -138,7 +138,7 @@ public class BookingController {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = BookingResponse.class))
             ),
             @ApiResponse(
-                    responseCode = "400",
+                    responseCode = "409",
                     description = "Booking is already cancelled",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             ),
