@@ -1,0 +1,8 @@
+
+app:
+  name: Notification Application
+  environment: PRODUCTION
+  max-users: 1000
+
+server:
+  port: 8080

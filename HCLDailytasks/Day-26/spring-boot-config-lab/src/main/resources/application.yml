@@ -1,0 +1,16 @@
+
+spring:
+  application:
+    name: spring-boot-config-lab
+  profiles:
+    active: dev
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env,conditions
+
+info:
+  app:
+    description: Spring Boot configuration lab

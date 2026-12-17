@@ -1,0 +1,8 @@
+
+app:
+  name: Notification Application
+  environment: DEVELOPMENT
+  max-users: 50
+
+server:
+  port: 8081
