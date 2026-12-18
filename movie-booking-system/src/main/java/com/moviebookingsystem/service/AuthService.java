@@ -4,9 +4,10 @@ import com.moviebookingsystem.dto.AuthResponse;
 import com.moviebookingsystem.dto.LoginRequest;
 import com.moviebookingsystem.dto.RegisterRequest;
 import com.moviebookingsystem.dto.UserProfileResponse;
+import com.moviebookingsystem.security.JwtClaims;
 
 /**
- * Service contract for user authentication and session token lifecycle.
+ * Service contract for user authentication and JWT lifecycle.
  */
 public interface AuthService {
 
@@ -14,7 +15,7 @@ public interface AuthService {
 
     AuthResponse login(LoginRequest request);
 
-    UserProfileResponse getCurrentUser(String authorizationHeader);
+    UserProfileResponse getCurrentUser(Long userId);
 
-    void logout(String authorizationHeader);
+    void logout(JwtClaims claims);
 }

@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +33,8 @@ import java.util.List;
 @RestController
 @RequestMapping(value = "/api/bookings", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
-@Tag(name = "Bookings", description = "Endpoints for creating, viewing, and cancelling ticket bookings")
+@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "Bookings", description = "Endpoints for creating, viewing, and cancelling ticket bookings (JWT required)")
 public class BookingController {
 
     private final BookingService bookingService;
@@ -41,16 +43,23 @@ public class BookingController {
     @Operation(
             operationId = "listBookings",
             summary = "List bookings",
-            description = "Retrieve all bookings, optionally filtered by user ID."
+            description = "Retrieve all bookings, optionally filtered by user ID (JWT required)."
     )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Bookings retrieved successfully",
-            content = @Content(
-                    mediaType = MediaType.APPLICATION_JSON_VALUE,
-                    array = @ArraySchema(schema = @Schema(implementation = BookingResponse.class))
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Bookings retrieved successfully",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            array = @ArraySchema(schema = @Schema(implementation = BookingResponse.class))
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             )
-    )
+    })
     public ResponseEntity<List<BookingResponse>> getBookings(
             @Parameter(description = "Filter by user ID", example = "1") @RequestParam(required = false) Long userId) {
         return ResponseEntity.ok(bookingService.getBookings(userId));
@@ -60,13 +69,18 @@ public class BookingController {
     @Operation(
             operationId = "getBookingByReference",
             summary = "Get booking by reference",
-            description = "Retrieve a booking using its booking reference code."
+            description = "Retrieve a booking using its booking reference code (JWT required)."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
                     description = "Booking found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = BookingResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -83,7 +97,7 @@ public class BookingController {
     @Operation(
             operationId = "createBooking",
             summary = "Create a booking",
-            description = "Book tickets for a user and movie show."
+            description = "Book tickets for a user and movie show (JWT required)."
     )
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -116,6 +130,11 @@ public class BookingController {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
                     responseCode = "404",
                     description = "User or show not found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
@@ -129,7 +148,7 @@ public class BookingController {
     @Operation(
             operationId = "cancelBooking",
             summary = "Cancel a booking",
-            description = "Cancel an existing booking by its booking reference."
+            description = "Cancel an existing booking by its booking reference (JWT required)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -138,13 +157,18 @@ public class BookingController {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = BookingResponse.class))
             ),
             @ApiResponse(
-                    responseCode = "409",
-                    description = "Booking is already cancelled",
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
                     responseCode = "404",
                     description = "Booking not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Booking is already cancelled",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             )
     })

@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -83,7 +84,8 @@ public class TheatreController {
     @Operation(
             operationId = "createTheatre",
             summary = "Create a theatre",
-            description = "Register a new theatre."
+            description = "Register a new theatre (JWT required).",
+            security = @SecurityRequirement(name = "bearerAuth")
     )
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -113,6 +115,11 @@ public class TheatreController {
             @ApiResponse(
                     responseCode = "400",
                     description = "Invalid theatre payload",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             )
     })

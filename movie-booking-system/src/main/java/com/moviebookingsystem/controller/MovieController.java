@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -88,7 +89,8 @@ public class MovieController {
     @Operation(
             operationId = "createMovie",
             summary = "Create a movie",
-            description = "Add a new movie to the catalog."
+            description = "Add a new movie to the catalog (JWT required).",
+            security = @SecurityRequirement(name = "bearerAuth")
     )
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -124,6 +126,11 @@ public class MovieController {
                     responseCode = "400",
                     description = "Invalid movie payload",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     public ResponseEntity<MovieResponse> createMovie(@Valid @RequestBody MovieRequest request) {
@@ -134,7 +141,8 @@ public class MovieController {
     @Operation(
             operationId = "updateMovie",
             summary = "Update a movie",
-            description = "Update an existing movie by its ID."
+            description = "Update an existing movie by its ID (JWT required).",
+            security = @SecurityRequirement(name = "bearerAuth")
     )
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -172,6 +180,11 @@ public class MovieController {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
                     responseCode = "404",
                     description = "Movie not found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
@@ -187,10 +200,16 @@ public class MovieController {
     @Operation(
             operationId = "deleteMovie",
             summary = "Delete a movie",
-            description = "Remove a movie from the catalog by its ID."
+            description = "Remove a movie from the catalog by its ID (JWT required).",
+            security = @SecurityRequirement(name = "bearerAuth")
     )
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Movie deleted successfully"),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
+            ),
             @ApiResponse(
                     responseCode = "404",
                     description = "Movie not found",

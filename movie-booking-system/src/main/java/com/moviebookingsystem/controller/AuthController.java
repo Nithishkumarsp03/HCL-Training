@@ -5,6 +5,8 @@ import com.moviebookingsystem.dto.ErrorResponse;
 import com.moviebookingsystem.dto.LoginRequest;
 import com.moviebookingsystem.dto.RegisterRequest;
 import com.moviebookingsystem.dto.UserProfileResponse;
+import com.moviebookingsystem.security.JwtAuthenticationFilter;
+import com.moviebookingsystem.security.JwtClaims;
 import com.moviebookingsystem.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,21 +19,20 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(value = "/api/auth", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
-@Tag(name = "Authentication", description = "User registration, login, current profile lookup, and logout")
+@Tag(name = "Authentication", description = "User registration, JWT login, current profile lookup, and token revocation")
 public class AuthController {
 
     private final AuthService authService;
@@ -40,7 +41,7 @@ public class AuthController {
     @Operation(
             operationId = "registerUser",
             summary = "Register a new user",
-            description = "Creates a new user account and returns a Bearer access token."
+            description = "Creates a new user account with salted PBKDF2 password hashing and returns a signed HS256 JWT."
     )
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -87,7 +88,7 @@ public class AuthController {
     @Operation(
             operationId = "loginUser",
             summary = "Login user",
-            description = "Authenticates a user by email and password and returns a Bearer access token."
+            description = "Authenticates a user by email and password and returns a signed HS256 JWT."
     )
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -132,7 +133,7 @@ public class AuthController {
     @Operation(
             operationId = "getCurrentUser",
             summary = "Get current authenticated user",
-            description = "Returns the profile of the currently authenticated user using the Bearer token.",
+            description = "Returns the profile of the user authenticated by the JWT middleware.",
             security = @SecurityRequirement(name = "bearerAuth")
     )
     @ApiResponses({
@@ -143,7 +144,7 @@ public class AuthController {
             ),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Missing, invalid, or expired Bearer token",
+                    description = "Missing, invalid, expired, or revoked JWT",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
@@ -153,28 +154,30 @@ public class AuthController {
             )
     })
     public ResponseEntity<UserProfileResponse> getCurrentUser(
-            @Parameter(hidden = true) @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader) {
-        return ResponseEntity.ok(authService.getCurrentUser(authorizationHeader));
+            @Parameter(hidden = true)
+            @RequestAttribute(JwtAuthenticationFilter.AUTHENTICATED_USER_ATTR) JwtClaims claims) {
+        return ResponseEntity.ok(authService.getCurrentUser(claims.userId()));
     }
 
     @PostMapping("/logout")
     @Operation(
             operationId = "logoutUser",
             summary = "Logout user",
-            description = "Invalidates the current Bearer access token.",
+            description = "Revokes the current JWT token ID (jti) so it cannot be reused before expiration.",
             security = @SecurityRequirement(name = "bearerAuth")
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Logged out successfully"),
+            @ApiResponse(responseCode = "204", description = "Logged out and JWT revoked successfully"),
             @ApiResponse(
                     responseCode = "401",
-                    description = "Missing, invalid, or expired Bearer token",
+                    description = "Missing, invalid, expired, or revoked JWT",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             )
     })
     public ResponseEntity<Void> logout(
-            @Parameter(hidden = true) @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorizationHeader) {
-        authService.logout(authorizationHeader);
+            @Parameter(hidden = true)
+            @RequestAttribute(JwtAuthenticationFilter.AUTHENTICATED_USER_ATTR) JwtClaims claims) {
+        authService.logout(claims);
         return ResponseEntity.noContent().build();
     }
 }

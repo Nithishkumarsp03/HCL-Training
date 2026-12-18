@@ -5,9 +5,11 @@ import com.moviebookingsystem.dto.AuthResponse;
 import com.moviebookingsystem.dto.RegisterRequest;
 import com.moviebookingsystem.dto.UserProfileResponse;
 import com.moviebookingsystem.model.User;
+import com.moviebookingsystem.security.JwtTokenProvider;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 /**
  * Maps between {@link User} entities and authentication/profile DTOs.
@@ -24,15 +26,16 @@ public class AuthMapper {
                 .build();
     }
 
-    public AuthResponse toAuthResponse(User user, String token) {
+    public AuthResponse toAuthResponse(User user, JwtTokenProvider.IssuedJwt issuedJwt, long expiresInSeconds) {
         return new AuthResponse(
-                token,
+                issuedJwt.token(),
                 "Bearer",
+                expiresInSeconds,
                 user.getId(),
                 user.getEmail(),
                 user.getFullName(),
                 user.getRole(),
-                LocalDateTime.now()
+                LocalDateTime.ofInstant(issuedJwt.claims().issuedAt(), ZoneOffset.UTC)
         );
     }
 

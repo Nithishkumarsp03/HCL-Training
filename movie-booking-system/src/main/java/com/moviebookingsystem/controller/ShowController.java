@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -82,7 +83,8 @@ public class ShowController {
     @Operation(
             operationId = "createShow",
             summary = "Schedule a show",
-            description = "Create a new showtime for a movie on a screen."
+            description = "Create a new showtime for a movie on a screen (JWT required).",
+            security = @SecurityRequirement(name = "bearerAuth")
     )
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
@@ -113,6 +115,11 @@ public class ShowController {
             @ApiResponse(
                     responseCode = "400",
                     description = "Invalid show payload or time range",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Missing, invalid, expired, or revoked JWT",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class))
             ),
             @ApiResponse(
