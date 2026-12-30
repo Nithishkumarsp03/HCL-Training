@@ -1,0 +1,8 @@
+2026-12-30 09:00:01 INFO  [a12b34] BookService - Fetching book with ID: 10
+
+2026-12-30 09:00:02 WARN  [a12b34] BookService - Invalid book ID received: -1
+
+2026-12-30 09:00:03 ERROR [c56d78] BookService - Failed to fetch book with ID: 20
+java.lang.RuntimeException: Database connection failed
+
+2026-12-30 09:00:04 INFO  [c56d78] BookService - Request completed
